@@ -521,6 +521,16 @@ function bands(){
   const size=1000,out=[];for(let i=0;i<ranked.length;i+=size)out.push(ranked.slice(i,i+size));
   return out;
 }
+function openLoginIntro(){
+  view='login';
+  openSheet(`<div class="shead"><span></span>${xBtn}</div><h2>先登入</h2>
+  <p>用 Google 帳號登入，練習進度會存到你的帳號，換手機、平板或電腦都能接著背。</p>
+  <p class="note">登入後會接著做程度前測（約 3 分鐘）。</p>
+  <button class="big" id="lgGo" style="background:var(--acc)">用 Google 帳號登入</button>
+  <button class="ghost" id="lgSkip" style="width:100%;margin-top:8px">先不登入，只存在這台裝置</button>`);
+  $('#lgGo').addEventListener('click',()=>{closeSheet();login()});
+  $('#lgSkip').addEventListener('click',()=>{P.skipLogin=true;markP();closeSheet();if(!P.est&&!P.skipTest)openTestIntro()});
+}
 function openTestIntro(){
   view='test';
   openSheet(`<div class="shead"><span></span>${xBtn}</div><h2>程度前測</h2>
@@ -1030,7 +1040,7 @@ async function boot(){
   setStatus(statusText||'正在連線帳號…');
   render();
   cloudLoad();
-  setTimeout(()=>{if(!online&&!P.est&&!P.skipTest&&view==='home')openTestIntro()},2500);
+  setTimeout(()=>{if(online||view!=='home')return;if(fbAuth&&!P.skipLogin)openLoginIntro();else if(!P.est&&!P.skipTest)openTestIntro()},2500);
 }
 boot();
 }
