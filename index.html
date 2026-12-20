@@ -205,6 +205,7 @@ function cloudLoad(){
 async function login(){
   if(!fbAuth){toast('這個網站還沒設定 Firebase，請看 README');return}
   const pr=new firebase.auth.GoogleAuthProvider();
+  try{if(location.hash||location.href.endsWith('#'))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   try{await fbAuth.signInWithPopup(pr)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))fbAuth.signInWithRedirect(pr);else toast('登入失敗：'+(e.code||e.message))}
 }
 async function logout(){await flush();try{localStorage.removeItem(LS)}catch(e){}P=DEF_PROFILE();B=B.map(()=>({}));U=[];EX=EX.map(()=>({}));GM=[];applyCustom();applyGrammar();await fbAuth.signOut();closeSheet();toast('已登出')}
