@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js"></script>
 <script src="grammar.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -205,8 +206,20 @@ function cloudLoad(){
 }
 async function login(){
   if(!fbAuth){toast('這個網站還沒設定 Firebase，請看 README');return}
-  const pr=new firebase.auth.GoogleAuthProvider();
   try{if(location.hash||location.href.endsWith('#'))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  const cid=CFG.googleClientId;
+  if(cid&&window.google?.accounts?.oauth2){
+    // 直接用 Google 帳號視窗登入，不經過 firebaseapp.com 的中繼頁
+    const tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:'openid email profile',prompt:'select_account',
+      callback:async r=>{
+        if(r.error){toast('登入失敗：'+r.error);setStatus('登入失敗：'+r.error+'｜'+(r.error_description||''));return}
+        try{await fbAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,r.access_token))}
+        catch(e){toast('登入失敗：'+(e.code||e.message));setStatus('登入失敗：'+(e.code||'')+'｜'+(e.message||''))}
+      },
+      error_callback:e=>{if(e&&e.type!=='popup_closed'){toast('登入失敗：'+e.type);setStatus('登入失敗：'+e.type+'｜'+(e.message||''))}}});
+    tc.requestAccessToken();return;
+  }
+  const pr=new firebase.auth.GoogleAuthProvider();
   try{await fbAuth.signInWithPopup(pr)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))fbAuth.signInWithRedirect(pr);else{toast('登入失敗：'+(e.code||e.message));setStatus('登入失敗：'+(e.code||'')+'｜'+location.href+'｜'+(e.message||''))}}
 }
 async function logout(){await flush();try{localStorage.removeItem(LS)}catch(e){}P=DEF_PROFILE();B=B.map(()=>({}));U=[];EX=EX.map(()=>({}));GM=[];applyCustom();applyGrammar();await fbAuth.signOut();closeSheet();toast('已登出')}
