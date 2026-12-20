@@ -1,7 +1,7 @@
 // 字憶 App 設定檔
 window.ZIYI_CONFIG = {
   firebase: {
-    apiKey: "AIzaSyBh•••••••••••••••••••••••••••••••",
+    apiKey: "AIzaSyDwVqG8bosAOVSSO1_uI5Nsiy9mpwEvalM",
     authDomain: "ziyi-vocab.firebaseapp.com",
     projectId: "ziyi-vocab",
     storageBucket: "ziyi-vocab.firebasestorage.app",
