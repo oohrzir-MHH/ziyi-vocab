@@ -1,6 +1,7 @@
-// 字憶 App 設定檔：把 Firebase 主控台給你的設定貼到下面（教學見 README.md）
+// 字憶 App 設定檔
 window.ZIYI_CONFIG = {
-  apiKey: "AIzaSyBhqZ2l8Mf33fGkNHxNv_q4LoBTMWv2eug",
+  firebase: {
+    apiKey: "AIzaSyBh•••••••••••••••••••••••••••••••",
     authDomain: "ziyi-vocab.firebaseapp.com",
     projectId: "ziyi-vocab",
     storageBucket: "ziyi-vocab.firebasestorage.app",
