@@ -194,6 +194,7 @@ let statusText='';
 
 /* ========= Firebase 登入與同步 ========= */
 const CFG=window.ZIYI_CONFIG||{};
+try{if(location.hash||location.href.endsWith('#'))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 let fbAuth=null,fs=null,unsubT=null,userEmail='';
 const mkDb=()=>({doc:p=>{const r=fs.doc(p);return {get:()=>r.get(),set:v=>r.set(v),delete:()=>r.delete()}},collection:n=>fs.collection(n)});
 function cloudLoad(){
@@ -206,7 +207,7 @@ async function login(){
   if(!fbAuth){toast('這個網站還沒設定 Firebase，請看 README');return}
   const pr=new firebase.auth.GoogleAuthProvider();
   try{if(location.hash||location.href.endsWith('#'))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  try{await fbAuth.signInWithPopup(pr)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))fbAuth.signInWithRedirect(pr);else toast('登入失敗：'+(e.code||e.message))}
+  try{await fbAuth.signInWithPopup(pr)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))fbAuth.signInWithRedirect(pr);else{toast('登入失敗：'+(e.code||e.message));setStatus('登入失敗：'+(e.code||'')+'｜'+location.href+'｜'+(e.message||''))}}
 }
 async function logout(){await flush();try{localStorage.removeItem(LS)}catch(e){}P=DEF_PROFILE();B=B.map(()=>({}));U=[];EX=EX.map(()=>({}));GM=[];applyCustom();applyGrammar();await fbAuth.signOut();closeSheet();toast('已登出')}
 async function onLogin(u){
