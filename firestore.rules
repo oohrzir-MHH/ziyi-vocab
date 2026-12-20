@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isTeacher() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['oohrzir@gmail.com'];
+    }
+    // 每個人只能讀寫自己的學習進度
+    match /data/users/{uid}/{doc} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // 老師共用字表與共用文法：登入的人都能讀，只有老師帳號能改
+    match /teacher/{word} {
+      allow read: if request.auth != null;
+      allow write: if isTeacher();
+    }
+    match /teacherG/{item} {
+      allow read: if request.auth != null;
+      allow write: if isTeacher();
+    }
+  }
+}
